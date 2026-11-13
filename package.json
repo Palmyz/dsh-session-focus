@@ -1,6 +1,6 @@
 {
-  "name": "dsh-session-focus",
-  "version": "0.3.0-fork.11",
+  "name": "@palmyer/dsh-session-focus",
+  "version": "0.3.0-fork.12",
   "description": "Puts pinned, running, finished-but-unopened and currently open sessions in one section at the top of the DSH Web sidebar. Fork of dsh-pinned-sessions that also merges the native registry pin set.",
   "license": "MIT",
   "type": "module",
@@ -18,8 +18,7 @@
   },
   "engines": {
     "dsh": ">=0.2.0-rc.2 <0.3.0"
-  },
-  "keywords": [
+  },  "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
@@ -38,6 +37,7 @@
     "index.js",
     "client.js",
     "cordis.patch.yml",
+    "screenshots.json",
     "README.md",
     "README.zh.md",
     "LICENSE",

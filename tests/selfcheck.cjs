@@ -11,8 +11,8 @@ const assert = require('assert')
 const CLIENT = path.join(__dirname, '..', 'client.js')
 let source = fs.readFileSync(CLIENT, 'utf8')
 source = source.replace(
-  'exports.name = "dsh-session-focus";',
-  'exports.__debug = { deriveSections: deriveSections, baseName: baseName, toggleIn: toggleIn, cssEscape: cssEscape, PinnedSection: PinnedSection, dotOf: dotOf, SELECTORS: SELECTORS };\n        exports.name = "dsh-session-focus";',
+  'exports.name = "@palmyer/dsh-session-focus";',
+  'exports.__debug = { deriveSections: deriveSections, baseName: baseName, toggleIn: toggleIn, cssEscape: cssEscape, PinnedSection: PinnedSection, dotOf: dotOf, SELECTORS: SELECTORS };\n        exports.name = "@palmyer/dsh-session-focus";',
 )
 
 let captured = null
@@ -36,7 +36,7 @@ vm.createContext(sandbox)
 vm.runInContext(source, sandbox, { filename: 'client.js' })
 
 assert.ok(captured !== null, 'module loader entry was not captured')
-assert.strictEqual(captured.id, 'dsh-session-focus')
+assert.strictEqual(captured.id, '@palmyer/dsh-session-focus')
 
 const h = (type, props, ...children) => ({ type, props: props || {}, children })
 const fakeReact = {

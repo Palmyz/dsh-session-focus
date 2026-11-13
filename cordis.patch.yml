@@ -1,6 +1,12 @@
-# dsh-session-focus bundle patch: one host row whose client half carries the
-# whole feature. The row itself does nothing on the Host plane; it exists so the
-# Client registry can deliver ./client.js to the browser.
+# @palmyer/dsh-session-focus bundle patch: one host row whose client half carries
+# the whole feature. The row itself does nothing on the Host plane; it exists so
+# the Client registry can deliver ./client.js to the browser.
+#
+# The row name MUST equal the package name: the client-modules node half resolves
+# `require.resolve('<row-name>/package.json')` to find the package and then its
+# `exports["./client"]` bundle. The row `id` is a separate, purely local
+# identifier, kept as `session-focus` so existing profile patches and the
+# plugin's own internal identifiers stay stable.
 - insert:
     - id: session-focus
-      name: dsh-session-focus
+      name: '@palmyer/dsh-session-focus'

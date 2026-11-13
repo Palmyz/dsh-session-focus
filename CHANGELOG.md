@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0-fork.12] - 2026-11-13
+
+Published to npm as **`@palmyer/dsh-session-focus`**, and prepared for the awesome-dsh-plugin listing.
+
+1. `package.json` `name` and the `cordis.patch.yml` row `name` moved to the scoped name `@palmyer/dsh-session-focus`. The unscoped `dsh-session-focus` is already taken on npm by an unrelated plugin (Fan-sx's focus marks), so `dsh plugin add dsh-session-focus` would have installed something else entirely.
+2. The client module id and `exports.name` follow the new name, since the client-modules host half resolves the browser bundle through the row name.
+3. **Internal identifiers are unchanged on purpose**: the persisted store key (`dsh.session-focus.prefs.v1`), the locale namespace, the CSS style ids, the `data-*` host attributes and the row `id` (`session-focus`) all keep their old values, so an existing install keeps its pins and fold state across the rename.
+4. Added `screenshots.json` pointing at `docs/pinned-section.png`, which storefront detail views read from the plugin's own repository; `docs` and `screenshots.json` are both in the published `files` list.
+
 ## [0.3.0-fork.11] - 2026-11-12
 
 1. Both READMEs rewritten as standalone documentation: the upstream comparison table, the fork notice and the "differences from the original" section are gone. They now describe what the plugin does — the section's contents, the three exclusive state groups and their markers, folding, selection, the shipped-menu hover control, theming and the visibility rules — for a reader who has never seen another version.

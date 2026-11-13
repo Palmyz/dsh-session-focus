@@ -51,7 +51,7 @@ DSH 侧栏按工作区分组，会话一多，正在跑的、刚跑完等你查�
 ## 安装
 
 ```sh
-dsh plugin add dsh-session-focus
+dsh plugin add @palmyer/dsh-session-focus
 ```
 
 桌面版可在「插件」页里按本地路径安装。
