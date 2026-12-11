@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0-fork.13] - 2026-12-11
+
+1. **A pinned Session no longer appears twice.** The pin list used to be additive: a pinned Session kept its place in "Running" / "Unread" / "Open now" alongside its row under Pinned, so one Session could be listed two or three times in the section. The state groups now skip every Session the pin list already lists, which is what the user reads as "pinned wins". The state dot on the pinned row is unchanged, so no state information is lost, and unpinning returns the Session to its state group immediately.
+2. The exclusion applies to both pin sources, because both are rendered in the same pin list: the Host registry pin set (`workspaces.pinnedSessionIds`) and this plugin's own `pinnedSessions`. A pin that cannot produce a row (archived, subagent, non-current blank) still renders nothing and therefore hides no state group.
+3. Folding the pin group does not undo the exclusion — collapsing a list is not a request to see those rows somewhere else.
+4. The three state groups stay mutually exclusive and keep the `running > unread > open now` ranking; the only change is that pinned Sessions leave them. The workspace groups below the section are untouched, so this stays a change inside the pinned section.
+5. Self-checks rewritten for the new contract: a pinned running Session is absent from Running, a pinned open Session is absent from Open now, Host pins behave like local pins, an unmatched pin hides no group, and a folded pin list duplicates nothing. The presentation fixture gained a second, unpinned running Session so the Running caption stays covered.
+
 ## [0.3.0-fork.12] - 2026-11-13
 
 Published to npm as **`@palmyer/dsh-session-focus`**, and prepared for the awesome-dsh-plugin listing.

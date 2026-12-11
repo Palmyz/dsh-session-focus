@@ -202,31 +202,63 @@ const unreadOpenStatuses = new Map([['open', { completionUnread: true }]])
 const unreadOpen = deriveSections(list, unreadOpenStatuses, workspaces, {})
 eq(unreadOpen.statusGroups.map(g => g.key), ['group.unread'], 'an unread open Session is listed under Unread only')
 
-// explicit pins: order kept, archived/subagent/unknown members dropped, and the
-// pin list is ADDITIVE — a pinned Session stays in its own status group too, so
-// opening the pinned list never moves a row out of the groups below it.
+// explicit pins: order kept, archived/subagent/unknown members dropped, and a
+// pinned Session is listed ONLY under its pin — the state groups skip it, so the
+// same row never shows up twice under two captions.
 const pinned = deriveSections(list, statuses, workspaces, {
   pinnedSessions: ['plain', 'run', 'arch', 'sub', 'gone'],
   pinnedWorkspaces: ['ws-other', 'ws-missing'],
 })
 eq(pinned.sessionPins.map(r => r.id), ['plain', 'run'])
 assert.strictEqual(pinned.sessionPins[1].dot, 'dshps-dot-running', 'a pinned row carries its own state dot')
-eq(pinned.statusGroups.map(g => g.key), ['group.running', 'group.unread', 'group.current'], 'pinned Sessions keep their status group')
-eq(pinned.statusGroups[0].rows.map(r => r.id), ['run'], 'a pinned running Session is still listed under Running')
-eq(pinned.statusGroups[1].rows.map(r => r.id), ['unread'])
+eq(pinned.statusGroups.map(g => g.key), ['group.unread', 'group.current'], 'a pinned Session leaves the state groups')
+eq(pinned.statusGroups[0].rows.map(r => r.id), ['unread'], 'the unpinned unread Session is still listed under Unread')
+eq(pinned.statusGroups[1].rows.map(r => r.id), ['open'], 'the unpinned open Session is still listed under Open now')
+assert.strictEqual(
+  pinned.statusGroups.reduce((count, group) => count + group.rows.filter(r => r.id === 'run').length, 0),
+  0,
+  'a pinned running Session is not repeated under Running',
+)
 eq(pinned.workspacePins.map(w => w.key), ['ws-other'])
 assert.strictEqual(pinned.workspacePins[0].title, 'other')
 eq(pinned.workspacePins[0].sessions.map(r => r.id), [], 'archived, subagent and non-current blank members are dropped')
 
-// collapsing the explicit pins changes nothing else: the state groups are the
-// same either way, which is the whole point of an additive pin list.
+// A pinned Session that is also the open one is dropped from "Open now" too:
+// the exclusion is about the pin, not about one particular state group.
+const pinnedOpen = deriveSections(list, statuses, workspaces, { pinnedSessions: ['open'] })
+eq(pinnedOpen.sessionPins.map(r => r.id), ['open'])
+eq(pinnedOpen.statusGroups.map(g => g.key), ['group.running', 'group.unread'], 'a pinned open Session leaves Open now')
+
+// Host registry pins exclude a Session from the state groups exactly like local
+// pins do, since both are listed in the same pin list.
+const hostPinned = deriveSections(
+  list, statuses,
+  Object.assign({}, workspaces, { pinnedSessionIds: ['run'] }),
+  {},
+)
+eq(hostPinned.sessionPins.map(r => r.id), ['run'])
+assert.strictEqual(hostPinned.sessionPins[0].hostPinned, true)
+eq(hostPinned.statusGroups.map(g => g.key), ['group.unread', 'group.current'], 'a host-pinned Session leaves the state groups')
+
+// A pin naming a Session that yields no row (archived here) must not take the
+// Session's state group with it.
+const archivedPin = deriveSections(list, statuses, workspaces, { pinnedSessions: ['arch'] })
+eq(archivedPin.sessionPins.map(r => r.id), [], 'an archived pin renders no row')
+eq(archivedPin.statusGroups.map(g => g.key), ['group.running', 'group.unread', 'group.current'], 'an unmatched pin hides no state group')
+
+// Collapsing the pin group does NOT bring its Sessions back into the state
+// groups: folding a list is not a request to see those rows somewhere else.
 const folded = deriveSections(list, statuses, workspaces, {
   pinnedSessions: ['run'],
   sessionPinsCollapsed: true,
 })
 eq(folded.sessionPins.map(r => r.id), ['run'])
-eq(folded.statusGroups[0].rows.map(r => r.id), ['run'], 'a collapsed pin group leaves the state groups untouched')
-eq(folded.statusGroups.map(g => g.key), ['group.running', 'group.unread', 'group.current'])
+eq(folded.statusGroups.map(g => g.key), ['group.unread', 'group.current'], 'a collapsed pin group still excludes its Session')
+assert.strictEqual(
+  folded.statusGroups.some(group => group.rows.some(r => r.id === 'run')),
+  false,
+  'a folded pin list does not duplicate its Session below',
+)
 
 // blank Sessions appear only while they are the open one
 list.byId.open.retainedBy = {}
@@ -277,10 +309,23 @@ assert.ok(
 
 // ---- presentation ---------------------------------------------------------
 const t = (key, params) => (params ? key + ':' + JSON.stringify(params) : key)
+// The presentation fixture adds a SECOND running Session ('runB'). The pinned one
+// ('run') is excluded from the state groups, so without an unpinned sibling the
+// Running group would be empty here and this block would silently stop covering
+// all three captions.
+const presentList = {
+  ids: ['run', 'runB', 'unread', 'open', 'plain'],
+  byId: Object.assign({}, list.byId, { runB: summary('runB', { updatedAt: 950 }) }),
+}
+const presentStatuses = new Map([...statuses, ['runB', { running: true }]])
+const present = deriveSections(presentList, presentStatuses, workspaces, {
+  pinnedSessions: ['plain', 'run'],
+  pinnedWorkspaces: ['ws-other'],
+})
 const parts = {
-  sessionPins: pinned.sessionPins,
-  statusGroups: pinned.statusGroups,
-  workspacePins: pinned.workspacePins,
+  sessionPins: present.sessionPins,
+  statusGroups: present.statusGroups,
+  workspacePins: present.workspacePins,
 }
 const openedMenus = []
 const tree = PinnedSection({
@@ -363,8 +408,17 @@ assert.strictEqual(collapsedCaption.props['aria-expanded'], 'false')
 assert.strictEqual(collapsedCaption.children[0].props.className, 'dshps-groupChevron')
 assert.strictEqual(collapsedCaption.children[2].children[0], '2', 'the count stays readable while collapsed')
 const statusList = tree.children[1]
-assert.strictEqual(statusList.length, 3, 'all three state groups render (pinning never removes a Session from them)')
+assert.strictEqual(statusList.length, 3, 'all three state groups render: the exclusion is per Session, not per group')
 assert.strictEqual(statusList[0].type.name, 'StatusGroup')
+// The pinned running Session is NOT under Running; only its unpinned sibling is.
+const runningGroup = renderGroup(statusList[0])
+const runningIds = runningGroup.rows.map(element => element.props.row.id)
+eq(runningIds, ['runB'], 'the Running group lists only the unpinned Session')
+assert.strictEqual(
+  pinRows.some(row => row.props['data-dshps-row'] === 'run') && runningIds.indexOf('run') < 0,
+  true,
+  'the pinned Session appears once, under its pin',
+)
 // The open Session lives in the "Open now" group; its rendered row must carry
 // the shipped selected treatment, not a bespoke one.
 const currentGroup = renderGroup(statusList[2])
@@ -372,7 +426,6 @@ const currentRow = currentGroup.rows[0].type(currentGroup.rows[0].props)
 assert.strictEqual(currentRow.props.className, 'dshps-row dshps-selected', 'the open Session row carries the selected class')
 assert.strictEqual(currentRow.props['aria-selected'], 'true', 'the open Session row is marked selected for assistive tech')
 // A status group folds through the SAME caption component as the pin list.
-const runningGroup = renderGroup(statusList[0])
 const runningCaption = runningGroup.caption
 assert.strictEqual(runningCaption.props.className, 'dshps-groupHeader', 'a status group caption is the same whole-row control')
 assert.strictEqual(runningCaption.props.role, 'button')

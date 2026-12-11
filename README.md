@@ -32,10 +32,13 @@ Pinned                ← this plugin
 
 These three groups are **mutually exclusive**, ranked `running > unread > open now`. A Session you have already read, with no other state, shows **no marker at all**.
 
+A **pinned Session is listed once, under Pinned** — it is left out of Running / Unread / Open now even when it belongs there, so the same row never appears twice in the section. Each pinned row still carries its own state dot, so nothing is hidden: the pinned list is simply the one place that Session is shown. Unpinning it puts it straight back into its state group. The groups below the section (the workspace list itself) are untouched.
+
 ## Highlights
 
 - **Three states collected automatically** — no manual tagging; the section follows live session state.
 - **Manual pins** — "Pin globally / Unpin globally" in a Session's "..." menu, merged and deduplicated with DSH's own pin set, ordered most-recently-pinned first.
+- **One row per Session** — a pinned Session appears only under Pinned, never again under Running / Unread / Open now.
 - **Pinned workspaces** — pin a whole workspace from its "..." menu; it appears in the section as an expandable folder listing its Sessions.
 - **Purely additive** — the section only inserts its own block at the top. The order, contents and visibility of every group below it are untouched, and a pinned workspace's own group **stays exactly where it is**.
 - **Whole-row folding** — every caption (Running, Unread, Open now, Pinned workspaces, Pinned) folds by clicking anywhere on the row, or with Tab + Enter/Space. Each group remembers its own fold state across reloads.

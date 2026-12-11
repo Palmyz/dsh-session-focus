@@ -243,9 +243,14 @@
 
         /**
          * Fold the Session list, status and Workspace snapshots into the three
-         * pinned parts. While the explicit pins are expanded they are the single
-         * listing of those Sessions (each row's dot carries its state); once that
-         * part is collapsed the same Sessions return to the state groups.
+         * pinned parts.
+         *
+         * A pinned Session is listed exactly once, under its pin: the state
+         * groups below skip every Session the pin list already shows, so a
+         * running or currently open Session that was pinned is not repeated in
+         * "Running" / "Unread" / "Open now". Nothing is lost by that — each
+         * pinned row carries its own state dot — and the section stays a single
+         * glance instead of the same row twice under two captions.
          */
         function deriveSections(list, statuses, workspaceState, prefs) {
           var empty = { sessionPins: [], statusGroups: [], workspacePins: [] };
@@ -325,9 +330,17 @@
             var pinnedRow = rowOf(pinnedSessions[p]);
             if (pinnedRow !== null) { pinnedRow.localPinned = true; sessionPins.push(pinnedRow); }
           }
-          // The explicit pin list is ADDITIVE: a pinned Session keeps its place in
-          // the state groups below, so opening the pinned list never takes a row
-          // away from another group and the rest of the sidebar keeps its layout.
+          // A pinned Session belongs to its pin and NOT to the state groups: the
+          // pin list is the single listing of it, so it must not be repeated under
+          // "Running" / "Unread" / "Open now". `pinSeen` holds exactly the Sessions
+          // the pin list above claims (Host registry pins and local ones merged), so
+          // testing it here is the same as testing the rendered pin rows: an id in
+          // `pinSeen` whose row could not be built (archived, subagent, blank
+          // placeholder) would have been dropped by the state groups anyway.
+          //
+          // The exclusion is unconditional — folding the pin group does not bring
+          // its Sessions back into the state groups, because collapsing a list is
+          // not a request to see the same rows somewhere else.
           //
           // The three state groups stay mutually exclusive, ranked running >
           // unread > open now, exactly as upstream defines them: a Session is
@@ -338,6 +351,7 @@
           var current = [];
           for (var i = 0; i < list.ids.length; i++) {
             var id = list.ids[i];
+            if (pinSeen[id] === true) continue;
             var row = rowOf(id);
             if (row === null) continue;
             var state = statuses && typeof statuses.get === "function" ? statuses.get(id) : undefined;
