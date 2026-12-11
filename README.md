@@ -54,7 +54,7 @@ The section renders only in the "By workspace" / "Workspace tree" views. It hide
 ## Install
 
 ```sh
-dsh plugin add @palmyer/dsh-session-focus
+dsh plugin add @palmyz/dsh-session-focus
 ```
 
 In the Desktop app, install it from the Plugins page by local path.

@@ -39,7 +39,7 @@
 (() => {
   try {
     window.__ModuleLoader__.load({
-      id: "@palmyer/dsh-session-focus",
+      id: "@palmyz/dsh-session-focus",
       factory: (require) => {
         var module = { exports: {} };
         var exports = module.exports;
@@ -1173,7 +1173,7 @@
           }, PinnedSettingsRow));
         }
 
-        exports.name = "@palmyer/dsh-session-focus";
+        exports.name = "@palmyz/dsh-session-focus";
         exports.inject = inject;
         exports.apply = apply;
         return module.exports;

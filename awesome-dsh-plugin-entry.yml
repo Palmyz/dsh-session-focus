@@ -1,5 +1,5 @@
-url: https://github.com/palmyer/dsh-session-focus
-name: palmyer/dsh-session-focus
+url: https://github.com/Palmyz/dsh-session-focus
+name: Palmyz/dsh-session-focus
 category: ui
 description:
   en: 'A pinned section above the workspace browser that collects pinned, running, finished-but-unopened and currently open sessions into one list, with whole-row folding, a pin action in the session and workspace menus, and a settings switch.'

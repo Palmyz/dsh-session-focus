@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0-fork.14] - 2026-12-11
+
+The GitHub account renamed from `palmyer` to `Palmyz`. GitHub redirects the old URLs for now, but the redirect disappears as soon as anyone claims the freed `palmyer` name, so every pointer was moved to the canonical spelling.
+
+1. `package.json` `repository`, `homepage` and `bugs` now name `github.com/Palmyz/dsh-session-focus`, and `awesome-dsh-plugin-entry.yml` carries the new `url` / `name`.
+2. **The npm package name follows the account**: `@palmyer/dsh-session-focus` → `@palmyz/dsh-session-focus`, in `package.json`, the `cordis.patch.yml` row name, the client module `id` and `exports.name`, and both READMEs' install command. The three identities must stay equal — the client-modules node half resolves `<row-name>/package.json` to find the bundle — so changing one without the others would make the plugin silently stop loading.
+3. **Internal identifiers still keep their old values on purpose**: the persisted store key (`dsh.session-focus.prefs.v1`), the locale namespace `session-focus`, the CSS style ids, the `data-*` host attributes and the row `id` (`session-focus`). They are not part of the package name, and moving them would drop an existing install's pins and fold state.
+4. The rename does not affect `docs/` or `screenshots.json`.
+
 ## [0.3.0-fork.13] - 2026-12-11
 
 1. **A pinned Session no longer appears twice.** The pin list used to be additive: a pinned Session kept its place in "Running" / "Unread" / "Open now" alongside its row under Pinned, so one Session could be listed two or three times in the section. The state groups now skip every Session the pin list already lists, which is what the user reads as "pinned wins". The state dot on the pinned row is unchanged, so no state information is lost, and unpinning returns the Session to its state group immediately.

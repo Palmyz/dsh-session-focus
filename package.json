@@ -1,17 +1,17 @@
 {
-  "name": "@palmyer/dsh-session-focus",
-  "version": "0.3.0-fork.13",
+  "name": "@palmyz/dsh-session-focus",
+  "version": "0.3.0-fork.14",
   "description": "Puts pinned, running, finished-but-unopened and currently open sessions in one section at the top of the DSH Web sidebar. Fork of dsh-pinned-sessions that also merges the native registry pin set.",
   "license": "MIT",
   "type": "module",
   "main": "./index.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/palmyer/dsh-session-focus.git"
+    "url": "git+https://github.com/Palmyz/dsh-session-focus.git"
   },
-  "homepage": "https://github.com/palmyer/dsh-session-focus#readme",
+  "homepage": "https://github.com/Palmyz/dsh-session-focus#readme",
   "bugs": {
-    "url": "https://github.com/palmyer/dsh-session-focus/issues"
+    "url": "https://github.com/Palmyz/dsh-session-focus/issues"
   },
   "publishConfig": {
     "access": "public"
